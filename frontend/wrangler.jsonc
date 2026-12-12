@@ -1,0 +1,26 @@
+// Cloudflare Workers config for the Kayal storefront.
+// Build first (`npm run build`), then `npx wrangler deploy`.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kayalclothing-app",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    // Angular's production build output.
+    "directory": "./dist/frontend/browser",
+    "binding": "ASSETS",
+    // Deep links such as /products/teal-chanderi-3-piece-set get index.html,
+    // and the Angular router takes over.
+    "not_found_handling": "single-page-application",
+    // Only these paths reach worker/index.js; everything else is served
+    // straight from the static files.
+    "run_worker_first": ["/api/*", "/sitemap.xml"]
+  },
+  "vars": {
+    // Public URL of the deployed backend (the Next.js API), with no trailing
+    // slash, e.g. "https://kayal-api.vercel.app". Set it here or in the
+    // Cloudflare dashboard (Worker → Settings → Variables and Secrets).
+    // Until it's set, /api answers 503 and the store shows no products.
+    "API_ORIGIN": ""
+  }
+}
