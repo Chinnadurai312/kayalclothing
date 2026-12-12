@@ -1,0 +1,56 @@
+import { Routes } from '@angular/router';
+import { adminGuard, authGuard } from './core/auth.service';
+
+// Every page is lazy-loaded so the first visit only downloads what it needs.
+export const routes: Routes = [
+  { path: '', loadComponent: () => import('./pages/home.page').then((m) => m.HomePage) },
+  { path: 'collections/:slug', loadComponent: () => import('./pages/collection.page').then((m) => m.CollectionPage) },
+  { path: 'search', loadComponent: () => import('./pages/collection.page').then((m) => m.CollectionPage), data: { search: true } },
+  { path: 'products/:slug', loadComponent: () => import('./pages/product.page').then((m) => m.ProductPage) },
+  { path: 'cart', loadComponent: () => import('./pages/cart.page').then((m) => m.CartPage) },
+  { path: 'checkout', loadComponent: () => import('./pages/checkout.page').then((m) => m.CheckoutPage) },
+  { path: 'order/:orderNo', loadComponent: () => import('./pages/order-confirmation.page').then((m) => m.OrderConfirmationPage) },
+  { path: 'wishlist', loadComponent: () => import('./pages/wishlist.page').then((m) => m.WishlistPage) },
+  { path: 'login', loadComponent: () => import('./pages/login.page').then((m) => m.LoginPage) },
+  {
+    path: 'account',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/account/account.layout').then((m) => m.AccountLayout),
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'orders' },
+      { path: 'orders', loadComponent: () => import('./pages/account/orders.page').then((m) => m.OrdersPage) },
+      { path: 'orders/:orderNo', loadComponent: () => import('./pages/account/order-detail.page').then((m) => m.OrderDetailPage) },
+      { path: 'addresses', loadComponent: () => import('./pages/account/addresses.page').then((m) => m.AddressesPage) },
+      { path: 'profile', loadComponent: () => import('./pages/account/profile.page').then((m) => m.ProfilePage) },
+    ],
+  },
+  { path: 'track-order', loadComponent: () => import('./pages/content/track-order.page').then((m) => m.TrackOrderPage) },
+  { path: 'about', loadComponent: () => import('./pages/content/about.page').then((m) => m.AboutPage) },
+  { path: 'contact', loadComponent: () => import('./pages/content/contact.page').then((m) => m.ContactPage) },
+  { path: 'faq', loadComponent: () => import('./pages/content/faq.page').then((m) => m.FaqPage) },
+  { path: 'size-guide', loadComponent: () => import('./pages/content/size-guide.page').then((m) => m.SizeGuidePage) },
+  { path: 'shipping', loadComponent: () => import('./pages/content/policy.page').then((m) => m.PolicyPage), data: { policy: 'shipping' } },
+  { path: 'returns', loadComponent: () => import('./pages/content/policy.page').then((m) => m.PolicyPage), data: { policy: 'returns' } },
+  { path: 'privacy', loadComponent: () => import('./pages/content/policy.page').then((m) => m.PolicyPage), data: { policy: 'privacy' } },
+  { path: 'terms', loadComponent: () => import('./pages/content/policy.page').then((m) => m.PolicyPage), data: { policy: 'terms' } },
+  {
+    path: 'admin',
+    canActivate: [adminGuard],
+    loadComponent: () => import('./admin/admin.layout').then((m) => m.AdminLayout),
+    children: [
+      { path: '', loadComponent: () => import('./admin/dashboard.page').then((m) => m.DashboardPage) },
+      { path: 'products', loadComponent: () => import('./admin/products.page').then((m) => m.AdminProductsPage) },
+      { path: 'products/new', loadComponent: () => import('./admin/product-edit.page').then((m) => m.ProductEditPage) },
+      { path: 'products/import', loadComponent: () => import('./admin/product-import.page').then((m) => m.ProductImportPage) },
+      { path: 'products/:id', loadComponent: () => import('./admin/product-edit.page').then((m) => m.ProductEditPage) },
+      { path: 'orders', loadComponent: () => import('./admin/orders.page').then((m) => m.AdminOrdersPage) },
+      { path: 'orders/:id', loadComponent: () => import('./admin/order-detail.page').then((m) => m.AdminOrderDetailPage) },
+      { path: 'orders/:id/print/:doc', loadComponent: () => import('./admin/order-print.page').then((m) => m.OrderPrintPage) },
+      { path: 'customers', loadComponent: () => import('./admin/customers.page').then((m) => m.CustomersPage) },
+      { path: 'coupons', loadComponent: () => import('./admin/coupons.page').then((m) => m.CouponsPage) },
+      { path: 'reviews', loadComponent: () => import('./admin/reviews.page').then((m) => m.ReviewsPage) },
+      { path: 'content', loadComponent: () => import('./admin/content.page').then((m) => m.ContentPage) },
+    ],
+  },
+  { path: '**', loadComponent: () => import('./pages/content/not-found.page').then((m) => m.NotFoundPage) },
+];

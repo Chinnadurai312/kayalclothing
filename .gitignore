@@ -1,0 +1,28 @@
+# --- Secrets: never commit ------------------------------------------------
+.env
+.env.*
+!.env.example
+
+# --- Dependencies & build output -----------------------------------------
+node_modules/
+backend/.next/
+backend/next-env.d.ts
+*.tsbuildinfo
+frontend/dist/
+frontend/.angular/
+frontend/out-tsc/
+coverage/
+
+# --- Local data -----------------------------------------------------------
+# SQLite files hold real-looking users and orders; the data now lives in Supabase.
+*.db
+*.db-journal
+backend/uploads/
+
+# --- Editors & OS ---------------------------------------------------------
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+npm-debug.log*

@@ -1,0 +1,307 @@
+// Kayal Clothing design system
+// Bootstrap (grid, utilities) is loaded as plain CSS in angular.json.
+// Angular Material provides dialogs, drawers, menus, form fields and snack bars.
+@use '@angular/material' as mat;
+@use './styles/theme-colors' as kayal;
+
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Mulish:wght@400;500;600;700&display=swap');
+
+// ---------------------------------------------------------------------------
+// Brand tokens
+// ---------------------------------------------------------------------------
+:root {
+  --k-teal: #0f5257;
+  --k-teal-dark: #0a3b3f;
+  --k-teal-tint: #e3efee;
+  --k-gold: #c9a227;
+  --k-gold-dark: #8a6d12; // gold that passes AA contrast on ivory for text
+  --k-red: #b23a48;
+  --k-ivory: #faf6ef;
+  --k-charcoal: #2b2b2b;
+  --k-muted: #5f5a52;
+  --k-sand: #e8dfd0;
+  --k-white: #ffffff;
+  --k-radius: 4px;
+  --k-shadow: 0 2px 10px rgba(43, 43, 43, 0.08);
+  --k-shadow-lg: 0 10px 30px rgba(43, 43, 43, 0.14);
+  --k-font-display: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  --k-font-body: 'Mulish', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --k-header-h: 68px;
+
+  // Bootstrap variables mapped to the brand
+  --bs-body-font-family: var(--k-font-body);
+  --bs-body-color: var(--k-charcoal);
+  --bs-body-bg: var(--k-ivory);
+  --bs-primary: var(--k-teal);
+  --bs-primary-rgb: 15, 82, 87;
+  --bs-danger: var(--k-red);
+  --bs-border-color: var(--k-sand);
+  --bs-link-color: var(--k-teal);
+  --bs-link-color-rgb: 15, 82, 87;
+  --bs-link-hover-color: var(--k-teal-dark);
+  --bs-border-radius: var(--k-radius);
+}
+
+html {
+  color-scheme: light;
+  @include mat.theme(
+    (
+      color: (
+        theme-type: light,
+        primary: kayal.$primary-palette,
+        tertiary: kayal.$tertiary-palette,
+      ),
+      typography: (
+        plain-family: 'Mulish',
+        brand-family: 'Cormorant Garamond',
+      ),
+      density: 0,
+    )
+  );
+  // Keep Material surfaces warm instead of grey.
+  @include mat.theme-overrides(
+    (
+      surface: #faf6ef,
+      surface-container: #fffdf9,
+      surface-container-low: #fffdf9,
+      surface-container-high: #ffffff,
+      surface-container-highest: #f4eee3,
+      corner-small: 4px,
+      corner-medium: 6px,
+      corner-large: 8px,
+      corner-extra-large: 12px,
+    )
+  );
+}
+
+body {
+  margin: 0;
+  background: var(--k-ivory);
+  color: var(--k-charcoal);
+  font-family: var(--k-font-body);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, .k-display {
+  font-family: var(--k-font-display);
+  font-weight: 600;
+  color: var(--k-charcoal);
+  letter-spacing: 0.01em;
+}
+h1 { font-size: clamp(1.9rem, 4vw, 2.8rem); }
+h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); }
+h3 { font-size: 1.35rem; }
+
+a { color: var(--k-teal); text-underline-offset: 3px; }
+img { max-width: 100%; }
+
+// Visible keyboard focus everywhere (WCAG 2.4.7)
+:focus-visible {
+  outline: 2px solid var(--k-gold-dark);
+  outline-offset: 2px;
+}
+
+.visually-hidden-focusable:focus { position: fixed; top: 8px; left: 8px; z-index: 2000; background: #fff; padding: 8px 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Buttons
+// ---------------------------------------------------------------------------
+.btn {
+  border-radius: var(--k-radius);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 0.6rem 1.25rem;
+}
+.btn-primary {
+  --bs-btn-bg: var(--k-teal);
+  --bs-btn-border-color: var(--k-teal);
+  --bs-btn-hover-bg: var(--k-teal-dark);
+  --bs-btn-hover-border-color: var(--k-teal-dark);
+  --bs-btn-active-bg: var(--k-teal-dark);
+  --bs-btn-active-border-color: var(--k-teal-dark);
+  --bs-btn-disabled-bg: #6d8f91;
+  --bs-btn-disabled-border-color: #6d8f91;
+}
+.btn-outline-primary {
+  --bs-btn-color: var(--k-teal);
+  --bs-btn-border-color: var(--k-teal);
+  --bs-btn-hover-bg: var(--k-teal);
+  --bs-btn-hover-border-color: var(--k-teal);
+  --bs-btn-active-bg: var(--k-teal-dark);
+}
+.btn-gold {
+  --bs-btn-bg: var(--k-gold);
+  --bs-btn-color: #1f1a0a;
+  --bs-btn-border-color: var(--k-gold);
+  --bs-btn-hover-bg: #b38f1f;
+  --bs-btn-hover-color: #1f1a0a;
+  --bs-btn-hover-border-color: #b38f1f;
+}
+.btn-link { color: var(--k-teal); }
+.btn-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 42px; height: 42px; border: 0; background: transparent; border-radius: 50%;
+  color: var(--k-charcoal); position: relative; cursor: pointer;
+  &:hover { background: var(--k-sand); }
+}
+
+// ---------------------------------------------------------------------------
+// Layout helpers
+// ---------------------------------------------------------------------------
+.k-section { padding-top: 3rem; padding-bottom: 3rem; }
+.k-section-sm { padding-top: 2rem; padding-bottom: 2rem; }
+.k-section-title {
+  text-align: center;
+  margin-bottom: 0.25rem;
+}
+.k-section-sub { text-align: center; color: var(--k-muted); margin-bottom: 1.75rem; }
+.k-eyebrow {
+  font-size: 0.75rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--k-gold-dark); font-weight: 700;
+}
+.k-muted { color: var(--k-muted); }
+.k-card {
+  background: #fff;
+  border: 1px solid var(--k-sand);
+  border-radius: var(--k-radius);
+  box-shadow: var(--k-shadow);
+}
+.k-page-head {
+  background: linear-gradient(180deg, var(--k-teal-tint), var(--k-ivory));
+  padding: 2.25rem 0 1.5rem;
+  text-align: center;
+}
+
+// Wave divider (backwater motif)
+.k-wave {
+  display: block; width: 100%; height: 18px; color: var(--k-gold); opacity: 0.6;
+  background: none;
+}
+
+// Price display
+.k-price { font-weight: 700; color: var(--k-charcoal); }
+.k-mrp { color: var(--k-muted); text-decoration: line-through; font-size: 0.9em; margin-left: 0.4rem; }
+.k-off { color: var(--k-red); font-weight: 700; font-size: 0.9em; margin-left: 0.4rem; }
+
+// Badges
+.k-badge {
+  display: inline-block; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  padding: 0.2rem 0.5rem; border-radius: 2px; line-height: 1.3;
+}
+.k-badge-new { background: var(--k-teal); color: #fff; }
+.k-badge-sale { background: var(--k-red); color: #fff; }
+.k-badge-best { background: var(--k-gold); color: #1f1a0a; }
+.k-badge-low { background: #fff3d6; color: #6b4e00; }
+.k-badge-out { background: var(--k-charcoal); color: #fff; }
+
+// Colour swatches
+.k-swatch {
+  width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--k-sand);
+  cursor: pointer; padding: 0;
+  &.selected { box-shadow: 0 0 0 2px var(--k-teal); }
+  &.small { width: 14px; height: 14px; border-width: 1px; cursor: default; }
+  &.unavailable { opacity: 0.4; }
+}
+
+// Size chips
+.k-size {
+  min-width: 48px; height: 42px; padding: 0 0.6rem; border: 1px solid #bfb5a3; background: #fff; border-radius: var(--k-radius);
+  font-weight: 600; cursor: pointer; position: relative; color: var(--k-charcoal);
+  &:hover:not(:disabled) { border-color: var(--k-teal); }
+  &.selected { background: var(--k-teal); border-color: var(--k-teal); color: #fff; }
+  &:disabled { color: #9a9285; background: #f4efe6; cursor: not-allowed; text-decoration: line-through; }
+}
+
+// Stars
+.k-stars { color: var(--k-gold-dark); letter-spacing: 1px; white-space: nowrap; }
+
+// Product grid: 2 / 3 / 4 columns
+.k-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 0.75rem;
+  @media (min-width: 768px) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem 1.25rem; }
+  @media (min-width: 1200px) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+// Horizontal scroll carousel (swipeable on touch)
+.k-carousel {
+  display: grid; grid-auto-flow: column; grid-auto-columns: 46%; gap: 0.75rem;
+  overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 0.5rem; scrollbar-width: thin;
+  > * { scroll-snap-align: start; }
+  @media (min-width: 768px) { grid-auto-columns: 30%; gap: 1.25rem; }
+  @media (min-width: 1200px) { grid-auto-columns: calc(25% - 1rem); }
+}
+
+// Skeleton loaders
+.k-skeleton {
+  background: linear-gradient(90deg, #efe7da 25%, #f7f1e7 37%, #efe7da 63%);
+  background-size: 400% 100%;
+  animation: k-shimmer 1.4s ease infinite;
+  border-radius: var(--k-radius);
+}
+@keyframes k-shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+
+// Forms
+.form-control, .form-select {
+  border-color: #c9bfae;
+  border-radius: var(--k-radius);
+  padding: 0.6rem 0.8rem;
+  &:focus { border-color: var(--k-teal); box-shadow: 0 0 0 0.2rem rgba(15, 82, 87, 0.15); }
+}
+.form-label { font-weight: 600; font-size: 0.9rem; }
+.invalid-feedback { display: block; color: var(--k-red); }
+
+// Material tweaks
+.mat-mdc-dialog-container .mdc-dialog__surface { border-radius: 8px !important; }
+.mat-mdc-snack-bar-container.k-snack-error { --mdc-snackbar-container-color: var(--k-red); }
+.mat-mdc-snack-bar-container.k-snack-ok { --mdc-snackbar-container-color: var(--k-teal-dark); }
+.cdk-overlay-container { z-index: 1100; }
+
+// Drawers built on the CDK overlay
+.k-drawer-panel { height: 100%; }
+.k-drawer {
+  background: var(--k-ivory); height: 100vh; width: min(420px, 100vw); display: flex; flex-direction: column;
+  box-shadow: var(--k-shadow-lg); animation: k-slide-in 0.22s ease-out;
+}
+@keyframes k-slide-in { from { transform: translateX(100%); } to { transform: none; } }
+.k-drawer-head {
+  display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; border-bottom: 1px solid var(--k-sand);
+  h2 { font-size: 1.4rem; margin: 0; }
+}
+.k-drawer-body { flex: 1; overflow-y: auto; padding: 1rem 1.25rem; }
+.k-drawer-foot { border-top: 1px solid var(--k-sand); padding: 1rem 1.25rem; background: #fff; }
+
+// Free-shipping progress bar
+.k-progress { height: 6px; background: var(--k-sand); border-radius: 3px; overflow: hidden; }
+.k-progress > span { display: block; height: 100%; background: var(--k-teal); transition: width 0.3s ease; }
+
+// Admin tables
+.k-table { width: 100%; border-collapse: collapse; background: #fff; font-size: 0.9rem;
+  th, td { padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--k-sand); vertical-align: middle; }
+  th { background: #f4eee3; font-weight: 700; text-align: left; white-space: nowrap; }
+  tr:hover td { background: #fffaf2; }
+}
+.k-status { font-size: 0.75rem; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 10px; background: var(--k-sand); white-space: nowrap; }
+.k-status-PLACED { background: #e8eef9; color: #23407a; }
+.k-status-PACKED { background: #fff3d6; color: #6b4e00; }
+.k-status-SHIPPED, .k-status-OUT_FOR_DELIVERY { background: #e3efee; color: var(--k-teal-dark); }
+.k-status-DELIVERED, .k-status-PAID, .k-status-APPROVED { background: #e2f3e6; color: #1e5b2c; }
+.k-status-CANCELLED, .k-status-FAILED, .k-status-REJECTED { background: #f9e3e5; color: #8c2633; }
+.k-status-PENDING, .k-status-REQUESTED { background: #fff3d6; color: #6b4e00; }
+
+// Print (invoices and shipping labels)
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; }
+}

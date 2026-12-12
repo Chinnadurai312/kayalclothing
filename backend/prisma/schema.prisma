@@ -1,0 +1,320 @@
+// Kayal Clothing data model, stored in Supabase (PostgreSQL).
+// DATABASE_URL: Supabase transaction pooler (port 6543), used by the running API.
+// DIRECT_URL:   Supabase session pooler (port 5432), used by migrations and scripts.
+// Enum-like fields are plain strings; allowed values are listed in comments and
+// validated with Zod in the API.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id           String         @id @default(cuid())
+  name         String?
+  email        String?        @unique
+  phone        String?        @unique
+  passwordHash String?
+  role         String         @default("CUSTOMER") // CUSTOMER | ADMIN
+  createdAt    DateTime       @default(now())
+  addresses    Address[]
+  orders       Order[]
+  reviews      Review[]
+  wishlist     WishlistItem[]
+}
+
+model OtpCode {
+  id        String   @id @default(cuid())
+  phone     String
+  codeHash  String
+  expiresAt DateTime
+  attempts  Int      @default(0)
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([phone])
+}
+
+model Address {
+  id        String  @id @default(cuid())
+  userId    String
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  phone     String
+  line1     String
+  line2     String?
+  landmark  String?
+  city      String
+  state     String
+  pincode   String
+  isDefault Boolean @default(false)
+}
+
+model Collection {
+  id          String              @id @default(cuid())
+  slug        String              @unique
+  title       String
+  description String              @default("")
+  image       String              @default("")
+  // Automatic collection: every product whose tags contain this tag belongs to it.
+  ruleTag     String?
+  sortOrder   Int                 @default(0)
+  showInNav   Boolean             @default(true)
+  isCategory  Boolean             @default(true) // shown in "Shop by Category"
+  products    ProductCollection[]
+}
+
+model ProductCollection {
+  productId    String
+  collectionId String
+  product      Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+  collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+
+  @@id([productId, collectionId])
+}
+
+model Product {
+  id             String              @id @default(cuid())
+  slug           String              @unique
+  title          String
+  description    String
+  category       String // collection slug of the main category
+  fabric         String // Cotton | Mul Mul | Chanderi | Banarasi | Pure Silk | Tissue | Georgette | Rayon
+  occasion       String // Daily | Office | Festive | Wedding | Party
+  setType        String // Kurta only | 2-piece | 3-piece with dupatta
+  sleeve         String  @default("")
+  neck           String  @default("")
+  tags           String  @default("") // comma-separated, lower case
+  mrp            Int // rupees
+  price          Int // rupees, selling price (<= mrp)
+  careInfo       String  @default("")
+  setContents    String  @default("")
+  fitNotes       String  @default("")
+  videoUrl       String?
+  isBestseller   Boolean @default(false)
+  featuredRank   Int     @default(100) // lower = earlier in "Featured" sort
+  salesCount     Int     @default(0)
+  ratingAvg      Float   @default(0)
+  ratingCount    Int     @default(0)
+  seoTitle       String?
+  seoDescription String?
+  active         Boolean @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  images      ProductImage[]
+  variants    Variant[]
+  reviews     Review[]
+  collections ProductCollection[]
+  wishlist    WishlistItem[]
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  alt       String
+  colour    String? // which colour variant this image shows
+  position  Int     @default(0)
+}
+
+// One row per colour x size. Colours are variants of one product, never duplicate products.
+model Variant {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  colour    String
+  colourHex String
+  size      String // XS | S | M | L | XL | XXL | 3XL | 4XL | 5XL | 6XL
+  sku       String  @unique
+  stock     Int     @default(0)
+  stockAlerts StockAlert[]
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  authorName String
+  rating    Int
+  title     String   @default("")
+  body      String
+  photos    String   @default("[]") // JSON array of URLs
+  verified  Boolean  @default(false)
+  status    String   @default("PENDING") // PENDING | APPROVED | REJECTED
+  createdAt DateTime @default(now())
+}
+
+model Coupon {
+  id             String    @id @default(cuid())
+  code           String    @unique
+  description    String    @default("")
+  type           String // PERCENT | FLAT | FREESHIP
+  value          Int       @default(0) // percent or rupees
+  minOrder       Int       @default(0)
+  maxDiscount    Int? // cap for PERCENT coupons
+  firstOrderOnly Boolean   @default(false)
+  active         Boolean   @default(true)
+  startsAt       DateTime?
+  endsAt         DateTime?
+  usageLimit     Int?
+  usedCount      Int       @default(0)
+  createdAt      DateTime  @default(now())
+}
+
+model Banner {
+  id       String  @id @default(cuid())
+  title    String
+  subtitle String  @default("")
+  ctaLabel String  @default("Shop now")
+  ctaLink  String  @default("/collections/all")
+  image    String
+  position Int     @default(0)
+  active   Boolean @default(true)
+}
+
+model Testimonial {
+  id       String  @id @default(cuid())
+  name     String
+  location String  @default("")
+  tag      String  @default("") // product type bought
+  quote    String
+  rating   Int     @default(5)
+  photo    String  @default("")
+  active   Boolean @default(true)
+  position Int     @default(0)
+}
+
+model Reel {
+  id        String  @id @default(cuid())
+  title     String
+  videoUrl  String
+  poster    String
+  productSlug String
+  position  Int     @default(0)
+  active    Boolean @default(true)
+}
+
+// Key/value store for storefront content such as the announcement bar.
+model SiteSetting {
+  key   String @id
+  value String // JSON
+}
+
+model WishlistItem {
+  userId    String
+  productId String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, productId])
+}
+
+model Order {
+  id                String   @id @default(cuid())
+  orderNo           String   @unique
+  accessKey         String // secret shared only with the buyer, lets guests view their order
+  userId            String?
+  user              User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  email             String
+  phone             String
+  shipName          String
+  line1             String
+  line2             String?
+  landmark          String?
+  city              String
+  state             String
+  pincode           String
+  subtotal          Int
+  discount          Int      @default(0)
+  shipping          Int      @default(0)
+  codFee            Int      @default(0)
+  gstIncluded       Int      @default(0)
+  total             Int
+  couponCode        String?
+  paymentMethod     String // COD | RAZORPAY
+  paymentStatus     String   @default("PENDING") // PENDING | PAID | FAILED | REFUNDED
+  razorpayOrderId   String?  @unique
+  razorpayPaymentId String?
+  status            String   @default("PLACED") // PLACED | PACKED | SHIPPED | OUT_FOR_DELIVERY | DELIVERED | CANCELLED
+  courier           String?
+  awb               String?
+  deliveredAt       DateTime?
+  createdAt         DateTime @default(now())
+  items             OrderItem[]
+  events            OrderEvent[]
+  returns           ReturnRequest[]
+}
+
+model OrderItem {
+  id          String @id @default(cuid())
+  orderId     String
+  order       Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId   String
+  productSlug String
+  variantId   String
+  sku         String
+  title       String
+  colour      String
+  size        String
+  price       Int
+  mrp         Int
+  qty         Int
+  image       String
+}
+
+model OrderEvent {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status    String
+  note      String   @default("")
+  createdAt DateTime @default(now())
+}
+
+model ReturnRequest {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  type      String // RETURN | EXCHANGE
+  reason    String
+  details   String   @default("")
+  photos    String   @default("[]")
+  status    String   @default("REQUESTED") // REQUESTED | APPROVED | REJECTED | COMPLETED
+  createdAt DateTime @default(now())
+}
+
+model NewsletterSubscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+}
+
+model StockAlert {
+  id        String   @id @default(cuid())
+  variantId String
+  variant   Variant  @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  email     String
+  notified  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@unique([variantId, email])
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String   @default("")
+  message   String
+  createdAt DateTime @default(now())
+}
